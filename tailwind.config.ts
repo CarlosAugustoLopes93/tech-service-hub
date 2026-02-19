@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -57,33 +60,63 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // KyronOS custom tokens
+        neon: "hsl(var(--kyron-neon))",
+        cyan: "hsl(var(--kyron-cyan))",
+        surface: {
+          1: "hsl(var(--kyron-surface-1))",
+          2: "hsl(var(--kyron-surface-2))",
+          3: "hsl(var(--kyron-surface-3))",
+          4: "hsl(var(--kyron-surface-4))",
+        },
+        success: "hsl(var(--kyron-success))",
+        warning: "hsl(var(--kyron-warning))",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "1.25rem",
+        "2xl": "1.5rem",
+      },
+      boxShadow: {
+        neon: "0 0 20px hsl(215 100% 58% / 0.35), 0 0 40px hsl(215 100% 58% / 0.15)",
+        card: "0 4px 24px hsl(215 100% 10% / 0.8), 0 1px 4px hsl(0 0% 0% / 0.5)",
+        "neon-sm": "0 0 10px hsl(215 100% 58% / 0.4)",
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "200% 0" },
+          "100%": { backgroundPosition: "-200% 0" },
+        },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "slide-in-right": {
+          from: { transform: "translateX(100%)", opacity: "0" },
+          to: { transform: "translateX(0)", opacity: "1" },
+        },
+        "pulse-neon": {
+          "0%, 100%": { boxShadow: "0 0 10px hsl(215 100% 58% / 0.3)" },
+          "50%": { boxShadow: "0 0 25px hsl(215 100% 58% / 0.6)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        shimmer: "shimmer 1.5s infinite",
+        "fade-in": "fade-in 0.3s ease-out",
+        "slide-in-right": "slide-in-right 0.3s ease-out",
+        "pulse-neon": "pulse-neon 2s ease-in-out infinite",
       },
     },
   },
