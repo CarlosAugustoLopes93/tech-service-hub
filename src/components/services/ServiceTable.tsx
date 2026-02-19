@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ServiceEntry } from "@/types/service";
-import { formatCurrency, formatDate } from "@/lib/serviceUtils";
+import { formatDate } from "@/lib/serviceUtils";
 import {
   Search,
   SlidersHorizontal,
@@ -20,7 +20,7 @@ interface ServiceTableProps {
   loading?: boolean;
 }
 
-type SortKey = "date" | "price" | "type";
+type SortKey = "date" | "type";
 type SortDir = "asc" | "desc";
 
 const SERVICE_TYPE_COLORS: Record<string, string> = {
@@ -82,7 +82,6 @@ const ServiceTable: React.FC<ServiceTableProps> = ({
     .sort((a, b) => {
       let cmp = 0;
       if (sortKey === "date") cmp = a.date.localeCompare(b.date);
-      else if (sortKey === "price") cmp = a.price - b.price;
       else if (sortKey === "type") cmp = a.type.localeCompare(b.type);
       return sortDir === "asc" ? cmp : -cmp;
     });
@@ -201,21 +200,15 @@ const ServiceTable: React.FC<ServiceTableProps> = ({
               </th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Modelo</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Cliente</th>
-              <th
-                className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground cursor-pointer hover:text-foreground select-none"
-                onClick={() => handleSort("price")}
-              >
-                <span className="flex items-center justify-end gap-1">Valor <SortIcon k="price" /></span>
-              </th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Status</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Pag.</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Pagamento</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center py-12 text-muted-foreground text-sm">
+                <td colSpan={7} className="text-center py-12 text-muted-foreground text-sm">
                   Nenhum serviço encontrado
                 </td>
               </tr>
@@ -233,7 +226,6 @@ const ServiceTable: React.FC<ServiceTableProps> = ({
                   </td>
                   <td className="px-4 py-3 text-sm font-medium text-foreground">{s.deviceModel}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{s.customerName || "—"}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-neon">{formatCurrency(s.price)}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex px-2 py-0.5 rounded-lg border text-[11px] font-medium ${STATUS_CLASS[s.status]}`}>
                       {s.status}
@@ -305,14 +297,13 @@ const ServiceTable: React.FC<ServiceTableProps> = ({
                     <p className="text-xs text-muted-foreground">{s.customerName}</p>
                   )}
                 </div>
-                <span className="font-bold text-neon text-sm shrink-0">{formatCurrency(s.price)}</span>
+                <span className={`inline-flex px-2 py-0.5 rounded-lg border text-[11px] font-medium ${STATUS_CLASS[s.status]}`}>
+                  {s.status}
+                </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <span className={`inline-flex px-2 py-0.5 rounded-lg border text-[11px] font-medium ${SERVICE_TYPE_COLORS[s.type] ?? ""}`}>
                   {s.type}
-                </span>
-                <span className={`inline-flex px-2 py-0.5 rounded-lg border text-[11px] font-medium ${STATUS_CLASS[s.status]}`}>
-                  {s.status}
                 </span>
                 <span className="inline-flex px-2 py-0.5 rounded-lg border border-border bg-surface-4 text-muted-foreground text-[11px]">
                   {s.paymentMethod}

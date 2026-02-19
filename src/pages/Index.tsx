@@ -198,7 +198,7 @@ const Index: React.FC = () => {
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-4 py-5 space-y-5 pb-28">
         {/* KPI Cards */}
-        <KpiCards stats={stats} loading={loading} />
+        <KpiCards stats={stats} services={currentMonthServices} loading={loading} />
 
         {/* Charts */}
         <ChartsSection services={currentMonthServices} loading={loading} />

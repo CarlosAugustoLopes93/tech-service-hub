@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import { MonthlyStats, MONTH_NAMES_FULL } from "@/types/service";
-import { formatCurrency } from "@/lib/serviceUtils";
 import { Plus, BarChart2, Target } from "lucide-react";
 
 interface MonthlySummaryBarProps {
@@ -22,13 +21,13 @@ const MonthlySummaryBar: React.FC<MonthlySummaryBarProps> = ({
   goal,
   onSetGoal,
 }) => {
-  const [editingGoal, setEditingGoal] = useState(false);
-  const [goalInput, setGoalInput] = useState(goal > 0 ? goal.toString() : "");
+  const [editingGoal, setEditingGoal] = React.useState(false);
+  const [goalInput, setGoalInput] = React.useState(goal > 0 ? goal.toString() : "");
 
-  const progress = goal > 0 ? Math.min((stats.totalRevenue / goal) * 100, 100) : 0;
+  const progress = goal > 0 ? Math.min((stats.totalCount / goal) * 100, 100) : 0;
 
   const handleGoalSave = () => {
-    const v = parseFloat(goalInput);
+    const v = parseInt(goalInput, 10);
     onSetGoal(isNaN(v) ? 0 : v);
     setEditingGoal(false);
   };
@@ -64,29 +63,29 @@ const MonthlySummaryBar: React.FC<MonthlySummaryBarProps> = ({
         <div className="flex items-center gap-4 flex-1 flex-wrap">
           <div className="text-center sm:text-left">
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Total</div>
-            <div className="text-lg font-bold text-neon leading-tight">{formatCurrency(stats.totalRevenue)}</div>
+            <div className="text-lg font-bold text-neon leading-tight">
+              {stats.totalCount} <span className="text-sm font-normal text-muted-foreground">serviços</span>
+            </div>
           </div>
           <div className="w-px h-8 bg-border hidden sm:block" />
           <div className="text-center sm:text-left">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Serviços</div>
-            <div className="text-base font-bold text-foreground leading-tight">{stats.totalCount}</div>
-          </div>
-          <div className="w-px h-8 bg-border hidden sm:block" />
-          <div className="text-center sm:text-left">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Ticket Médio</div>
-            <div className="text-base font-bold text-foreground leading-tight">{formatCurrency(stats.avgTicket)}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Mais Frequente</div>
+            <div className="text-sm font-bold text-foreground leading-tight">{stats.topServiceType}</div>
           </div>
 
           {/* Meta */}
           {goal > 0 ? (
             <>
               <div className="w-px h-8 bg-border hidden sm:block" />
-              <div className="text-center sm:text-left cursor-pointer" onClick={() => { setGoalInput(goal.toString()); setEditingGoal(true); }}>
+              <div
+                className="text-center sm:text-left cursor-pointer"
+                onClick={() => { setGoalInput(goal.toString()); setEditingGoal(true); }}
+              >
                 <div className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                  <Target size={9} />Meta
+                  <Target size={9} /> Meta
                 </div>
                 <div className="text-sm font-bold text-warning leading-tight">
-                  {progress.toFixed(0)}% de {formatCurrency(goal)}
+                  {stats.totalCount} / {goal} serviços ({progress.toFixed(0)}%)
                 </div>
               </div>
             </>
@@ -102,22 +101,40 @@ const MonthlySummaryBar: React.FC<MonthlySummaryBarProps> = ({
 
         {/* Goal modal inline */}
         {editingGoal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setEditingGoal(false)}>
-            <div className="bg-surface-2 border border-border rounded-2xl p-5 w-72 shadow-card" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-sm font-semibold text-foreground mb-1">Meta do Mês</h3>
-              <p className="text-xs text-muted-foreground mb-3">{MONTH_NAMES_FULL[month - 1]} {year}</p>
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+            onClick={() => setEditingGoal(false)}
+          >
+            <div
+              className="bg-surface-2 border border-border rounded-2xl p-5 w-72 shadow-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 className="text-sm font-semibold text-foreground mb-1">Meta de Serviços</h3>
+              <p className="text-xs text-muted-foreground mb-3">
+                {MONTH_NAMES_FULL[month - 1]} {year} — quantidade de serviços
+              </p>
               <input
                 type="number"
                 className="w-full bg-surface-3 border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-neon/60 mb-3"
-                placeholder="Ex: 5000"
+                placeholder="Ex: 30"
                 value={goalInput}
                 onChange={(e) => setGoalInput(e.target.value)}
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") handleGoalSave(); }}
               />
               <div className="flex gap-2">
-                <button onClick={() => setEditingGoal(false)} className="flex-1 py-2 rounded-xl border border-border text-sm text-muted-foreground hover:text-foreground">Cancelar</button>
-                <button onClick={handleGoalSave} className="flex-1 py-2 rounded-xl bg-neon/20 border border-neon/40 text-neon text-sm font-semibold hover:bg-neon/30">Salvar</button>
+                <button
+                  onClick={() => setEditingGoal(false)}
+                  className="flex-1 py-2 rounded-xl border border-border text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleGoalSave}
+                  className="flex-1 py-2 rounded-xl bg-neon/20 border border-neon/40 text-neon text-sm font-semibold hover:bg-neon/30"
+                >
+                  Salvar
+                </button>
               </div>
             </div>
           </div>
