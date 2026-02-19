@@ -1,52 +1,50 @@
 import React from "react";
-import { MonthlyStats } from "@/types/service";
-import { formatCurrency } from "@/lib/serviceUtils";
-import {
-  DollarSign,
-  Wrench,
-  TrendingUp,
-  Award,
-  Banknote,
-} from "lucide-react";
+import { MonthlyStats, ServiceEntry } from "@/types/service";
+import { Wrench, Award, CheckCircle, Clock, RefreshCw } from "lucide-react";
 
 interface KpiCardsProps {
   stats: MonthlyStats;
+  services: ServiceEntry[];
   loading?: boolean;
 }
 
-const KpiCards: React.FC<KpiCardsProps> = ({ stats, loading }) => {
+const KpiCards: React.FC<KpiCardsProps> = ({ stats, services, loading }) => {
+  const concluidos = services.filter((s) => s.status === "Concluído").length;
+  const pendentes = services.filter((s) => s.status === "Pendente").length;
+  const garantia = services.filter((s) => s.status === "Garantia/Retorno").length;
+
   const cards = [
     {
-      label: "Total do Mês",
-      value: formatCurrency(stats.totalRevenue),
-      icon: DollarSign,
+      label: "Total de Serviços",
+      value: stats.totalCount,
+      icon: Wrench,
       iconColor: "text-neon",
       iconBg: "bg-neon/10",
-      sub: "serviços concluídos",
-    },
-    {
-      label: "Recebido",
-      value: formatCurrency(stats.receivedRevenue),
-      icon: Banknote,
-      iconColor: "text-cyan",
-      iconBg: "bg-cyan/10",
-      sub: "excluindo garantias",
-    },
-    {
-      label: "Serviços",
-      value: stats.totalCount.toString(),
-      icon: Wrench,
-      iconColor: "text-success",
-      iconBg: "bg-success/10",
       sub: "realizados no mês",
     },
     {
-      label: "Ticket Médio",
-      value: formatCurrency(stats.avgTicket),
-      icon: TrendingUp,
+      label: "Concluídos",
+      value: concluidos,
+      icon: CheckCircle,
+      iconColor: "text-success",
+      iconBg: "bg-success/10",
+      sub: "serviços finalizados",
+    },
+    {
+      label: "Pendentes",
+      value: pendentes,
+      icon: Clock,
       iconColor: "text-warning",
       iconBg: "bg-warning/10",
-      sub: "por serviço concluído",
+      sub: "aguardando conclusão",
+    },
+    {
+      label: "Garantia/Retorno",
+      value: garantia,
+      icon: RefreshCw,
+      iconColor: "text-cyan",
+      iconBg: "bg-cyan/10",
+      sub: "em garantia",
     },
     {
       label: "Mais Frequente",
@@ -65,7 +63,7 @@ const KpiCards: React.FC<KpiCardsProps> = ({ stats, loading }) => {
         {cards.map((_, i) => (
           <div key={i} className="card-premium p-4">
             <div className="skeleton h-4 w-20 mb-3" />
-            <div className="skeleton h-7 w-28 mb-2" />
+            <div className="skeleton h-7 w-16 mb-2" />
             <div className="skeleton h-3 w-16" />
           </div>
         ))}
@@ -92,7 +90,7 @@ const KpiCards: React.FC<KpiCardsProps> = ({ stats, loading }) => {
             </div>
             <div
               className={`font-bold leading-tight ${
-                card.isText ? "text-base text-foreground" : "text-xl text-foreground"
+                card.isText ? "text-base text-foreground" : "text-2xl text-foreground"
               }`}
             >
               {card.value}

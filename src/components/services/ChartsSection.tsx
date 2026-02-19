@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ServiceEntry } from "@/types/service";
-import { countByType, revenueByDay, formatCurrency } from "@/lib/serviceUtils";
+import { countByType } from "@/lib/serviceUtils";
 import {
   BarChart,
   Bar,
@@ -11,7 +11,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
 } from "recharts";
 
 interface ChartsSectionProps {
@@ -20,38 +19,23 @@ interface ChartsSectionProps {
 }
 
 const COLORS = [
-  "#3b82f6", // blue
-  "#06b6d4", // cyan
-  "#22c55e", // green
-  "#f59e0b", // amber
-  "#8b5cf6", // violet
-  "#ec4899", // pink
-  "#14b8a6", // teal
-  "#f97316", // orange
-  "#6366f1", // indigo
+  "#3b82f6",
+  "#06b6d4",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
 ];
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltipDay = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-surface-3 border border-border rounded-xl px-3 py-2 text-xs shadow-card">
         <div className="text-muted-foreground mb-1">{label}</div>
-        <div className="text-neon font-bold">{formatCurrency(payload[0].value)}</div>
-      </div>
-    );
-  }
-  return null;
-};
-
-const CustomTooltipCount = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-surface-3 border border-border rounded-xl px-3 py-2 text-xs shadow-card">
-        <div className="text-muted-foreground mb-1">{label}</div>
-        <div className="text-cyan font-bold">{payload[0].value} serviços</div>
-        {payload[1] && (
-          <div className="text-neon font-bold">{formatCurrency(payload[1].value)}</div>
-        )}
+        <div className="text-neon font-bold">{payload[0].value} serviço{payload[0].value !== 1 ? "s" : ""}</div>
       </div>
     );
   }
@@ -61,10 +45,15 @@ const CustomTooltipCount = ({ active, payload, label }: any) => {
 const ChartsSection: React.FC<ChartsSectionProps> = ({ services, loading }) => {
   const [activeChart, setActiveChart] = useState<"days" | "types">("days");
 
-  const dayData = revenueByDay(services).map((d) => ({
-    name: `Dia ${d.day}`,
-    value: d.revenue,
-  }));
+  // Count services per day
+  const dayCountMap: Record<number, number> = {};
+  services.forEach((s) => {
+    const day = parseInt(s.date.split("-")[2], 10);
+    dayCountMap[day] = (dayCountMap[day] ?? 0) + 1;
+  });
+  const dayData = Object.entries(dayCountMap)
+    .map(([day, count]) => ({ name: `Dia ${day}`, value: count }))
+    .sort((a, b) => parseInt(a.name.split(" ")[1]) - parseInt(b.name.split(" ")[1]));
 
   const typeData = countByType(services);
 
@@ -123,10 +112,10 @@ const ChartsSection: React.FC<ChartsSectionProps> = ({ services, loading }) => {
                 tick={{ fill: "hsl(215 20% 55%)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
-                width={48}
+                allowDecimals={false}
+                width={32}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: "hsl(215 100% 58% / 0.05)" }} />
+              <Tooltip content={<CustomTooltipDay />} cursor={{ fill: "hsl(215 100% 58% / 0.05)" }} />
               <Bar dataKey="value" fill="hsl(215, 100%, 58%)" radius={[6, 6, 0, 0]}>
                 {dayData.map((_, i) => (
                   <Cell key={i} fill={`hsl(215, 100%, ${52 + (i % 3) * 4}%)`} />
@@ -160,7 +149,7 @@ const ChartsSection: React.FC<ChartsSectionProps> = ({ services, loading }) => {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(val, name) => [`${val} serviços`, name]}
+                      formatter={(val) => [`${val} serviço${val !== 1 ? "s" : ""}`]}
                       contentStyle={{
                         background: "hsl(218 28% 10%)",
                         border: "1px solid hsl(217 40% 18%)",
@@ -182,11 +171,8 @@ const ChartsSection: React.FC<ChartsSectionProps> = ({ services, loading }) => {
                     <span className="text-xs text-muted-foreground flex-1 truncate">
                       {item.type}
                     </span>
-                    <span className="text-xs font-semibold text-foreground">
+                    <span className="text-xs font-semibold text-neon">
                       {item.count}x
-                    </span>
-                    <span className="text-xs text-neon">
-                      {formatCurrency(item.revenue)}
                     </span>
                   </div>
                 ))}
